@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
+import '../models/meal.dart';
 
 class RecipeDetailScreen extends StatefulWidget {
-  final Map<String, dynamic> recipe;
-  
-  const RecipeDetailScreen({
-    super.key,
-    required this.recipe,
-  });
+  final Meal recipe;
+
+  const RecipeDetailScreen({super.key, required this.recipe});
 
   @override
   State<RecipeDetailScreen> createState() => _RecipeDetailScreenState();
@@ -26,7 +24,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
             pinned: true,
             flexibleSpace: FlexibleSpaceBar(
               background: Image.network(
-                widget.recipe['image'],
+                widget.recipe.imageUrl,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) {
                   return Container(
@@ -54,7 +52,7 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
               ),
             ],
           ),
-          
+
           // Contenu de la recette
           SliverToBoxAdapter(
             child: Padding(
@@ -64,19 +62,19 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
                 children: [
                   // Titre et informations
                   _buildRecipeHeader(),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Ingrédients
                   _buildIngredientsSection(),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Étapes de préparation
                   _buildStepsSection(),
-                  
+
                   const SizedBox(height: 24),
-                  
+
                   // Actions
                   _buildActionButtons(),
                 ],
@@ -93,49 +91,37 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          widget.recipe['title'],
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          widget.recipe.title,
+          style: Theme.of(
+            context,
+          ).textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
-            Icon(
-              Icons.star,
-              color: Colors.amber,
-              size: 20,
-            ),
+            Icon(Icons.star, color: Colors.amber, size: 20),
             const SizedBox(width: 4),
             Text(
-              widget.recipe['rating'].toString(),
+              widget.recipe.rating.toString(),
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             const SizedBox(width: 16),
-            Icon(
-              Icons.access_time,
-              color: Colors.grey[600],
-              size: 20,
-            ),
+            Icon(Icons.access_time, color: Colors.grey[600], size: 20),
             const SizedBox(width: 4),
             Text(
-              widget.recipe['prepTime'],
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Colors.grey[600],
-              ),
+              widget.recipe.prepTime,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: Colors.grey[600]),
             ),
             const SizedBox(width: 16),
-            Icon(
-              Icons.people,
-              color: Colors.grey[600],
-              size: 20,
-            ),
+            Icon(Icons.people, color: Colors.grey[600], size: 20),
             const SizedBox(width: 4),
             Text(
-              '${widget.recipe['servings']} personnes',
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Colors.grey[600],
-              ),
+              '${widget.recipe.servings} personnes',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyLarge?.copyWith(color: Colors.grey[600]),
             ),
           ],
         ),
@@ -149,13 +135,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       children: [
         Text(
           'Ingrédients',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...(widget.recipe['ingredients'] as List<String>).map((ingredient) => 
-          Padding(
+        ...widget.recipe.ingredients.map(
+          (ingredient) => Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
@@ -200,13 +186,13 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
       children: [
         Text(
           'Préparation',
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
         ),
         const SizedBox(height: 12),
-        ...steps.asMap().entries.map((entry) => 
-          Padding(
+        ...steps.asMap().entries.map(
+          (entry) => Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,12 +255,14 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
     setState(() {
       _isFavorite = !_isFavorite;
     });
-    
+
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(_isFavorite 
-            ? 'Recette ajoutée aux favoris' 
-            : 'Recette retirée des favoris'),
+        content: Text(
+          _isFavorite
+              ? 'Recette ajoutée aux favoris'
+              : 'Recette retirée des favoris',
+        ),
         action: SnackBarAction(
           label: 'Annuler',
           onPressed: () {
@@ -309,13 +297,15 @@ class _RecipeDetailScreenState extends State<RecipeDetailScreen> {
 
   void _addAllToShoppingList() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Tous les ingrédients ajoutés à la liste de courses')),
+      const SnackBar(
+        content: Text('Tous les ingrédients ajoutés à la liste de courses'),
+      ),
     );
   }
 
   void _startCooking() {
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Mode cuisine à venir')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Mode cuisine à venir')));
   }
 }

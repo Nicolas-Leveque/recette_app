@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/meal.dart';
 import '../widgets/recipe_card.dart';
 import 'recipe_detail_screen.dart';
 
@@ -10,28 +11,28 @@ class FavoritesScreen extends StatefulWidget {
 }
 
 class _FavoritesScreenState extends State<FavoritesScreen> {
-  // Liste des recettes favorites (pour l'instant avec des données mockées)
-  final List<Map<String, dynamic>> _favoriteRecipes = [
-    {
-      'id': '1',
-      'title': 'Pâtes Carbonara',
-      'image':
+  // Liste des recettes favorites (données mockées)
+  final List<Meal> _favoriteRecipes = [
+    const Meal(
+      id: '1',
+      title: 'Pâtes Carbonara',
+      imageUrl:
           'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400',
-      'prepTime': '20 min',
-      'servings': 4,
-      'ingredients': ['Pâtes', 'Œufs', 'Pancetta', 'Parmesan'],
-      'rating': 4.5,
-    },
-    {
-      'id': '3',
-      'title': 'Risotto aux Champignons',
-      'image':
+      prepTime: '20 min',
+      servings: 4,
+      ingredients: ['Pâtes', 'Œufs', 'Pancetta', 'Parmesan'],
+      rating: 4.5,
+    ),
+    const Meal(
+      id: '3',
+      title: 'Risotto aux Champignons',
+      imageUrl:
           'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400',
-      'prepTime': '30 min',
-      'servings': 3,
-      'ingredients': ['Riz Arborio', 'Champignons', 'Bouillon', 'Parmesan'],
-      'rating': 4.7,
-    },
+      prepTime: '30 min',
+      servings: 3,
+      ingredients: ['Riz Arborio', 'Champignons', 'Bouillon', 'Parmesan'],
+      rating: 4.7,
+    ),
   ];
 
   @override

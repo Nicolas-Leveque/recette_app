@@ -71,7 +71,7 @@ class _IngredientSearchBarState extends State<IngredientSearchBar> {
 
         // Suggestions d'ingrédients
         if (_controller.text.isNotEmpty)
-          Container(
+          SizedBox(
             height: 100,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,

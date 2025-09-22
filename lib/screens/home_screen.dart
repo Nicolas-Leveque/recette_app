@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../widgets/ingredient_search_bar.dart';
 import '../widgets/recipe_card.dart';
+import '../services/meal_db_service.dart';
+import '../models/meal.dart';
 import 'recipe_detail_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -12,38 +14,40 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final List<String> _selectedIngredients = [];
-  final List<Map<String, dynamic>> _recipes = [
-    {
-      'id': '1',
-      'title': 'Pâtes Carbonara',
-      'image':
-          'https://images.unsplash.com/photo-1621996346565-e3dbc353d2e5?w=400',
-      'prepTime': '20 min',
-      'servings': 4,
-      'ingredients': ['Pâtes', 'Œufs', 'Pancetta', 'Parmesan'],
-      'rating': 4.5,
-    },
-    {
-      'id': '2',
-      'title': 'Salade César',
-      'image':
-          'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400',
-      'prepTime': '15 min',
-      'servings': 2,
-      'ingredients': ['Salade', 'Poulet', 'Croûtons', 'Parmesan'],
-      'rating': 4.2,
-    },
-    {
-      'id': '3',
-      'title': 'Risotto aux Champignons',
-      'image':
-          'https://images.unsplash.com/photo-1476124369491-e7addf5db371?w=400',
-      'prepTime': '30 min',
-      'servings': 3,
-      'ingredients': ['Riz Arborio', 'Champignons', 'Bouillon', 'Parmesan'],
-      'rating': 4.7,
-    },
-  ];
+  final MealDbService _mealDbService = const MealDbService();
+  List<Meal> _recipes = [];
+  bool _isLoading = false;
+  String? _errorMessage;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRandomMeals();
+  }
+
+  Future<void> _loadRandomMeals() async {
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+    try {
+      final Meal? randomMeal = await _mealDbService.fetchRandomMeal();
+      setState(() {
+        _recipes = randomMeal != null ? <Meal>[randomMeal] : <Meal>[];
+      });
+    } catch (e) {
+      setState(() {
+        _errorMessage =
+            'Impossible de charger les recettes. Veuillez réessayer.';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -52,6 +56,11 @@ class _HomeScreenState extends State<HomeScreen> {
         title: const Text('Recette App'),
         backgroundColor: Theme.of(context).colorScheme.surface,
         elevation: 0,
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _loadRandomMeals,
+        icon: const Icon(Icons.casino),
+        label: const Text('Nouveau plat au hasard'),
       ),
       body: Column(
         children: [
@@ -92,26 +101,51 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-          // Liste des recettes
+          // Liste des recettes / états
           Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: _recipes.length,
-              itemBuilder: (context, index) {
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  child: RecipeCard(
-                    recipe: _recipes[index],
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) =>
-                              RecipeDetailScreen(recipe: _recipes[index]),
+            child: Builder(
+              builder: (context) {
+                if (_isLoading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (_errorMessage != null) {
+                  return Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_errorMessage!),
+                        const SizedBox(height: 12),
+                        FilledButton(
+                          onPressed: _loadRandomMeals,
+                          child: const Text('Réessayer'),
                         ),
-                      );
-                    },
-                  ),
+                      ],
+                    ),
+                  );
+                }
+                if (_recipes.isEmpty) {
+                  return const Center(child: Text('Aucune recette trouvée'));
+                }
+                return ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: _recipes.length,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: RecipeCard(
+                        recipe: _recipes[index],
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  RecipeDetailScreen(recipe: _recipes[index]),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
                 );
               },
             ),

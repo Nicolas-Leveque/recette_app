@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import '../models/meal.dart';
 
 class RecipeCard extends StatelessWidget {
-  final Map<String, dynamic> recipe;
+  final Meal recipe;
   final VoidCallback onTap;
 
   const RecipeCard({super.key, required this.recipe, required this.onTap});
@@ -25,7 +26,7 @@ class RecipeCard extends StatelessWidget {
               child: AspectRatio(
                 aspectRatio: 16 / 9,
                 child: Image.network(
-                  recipe['image'],
+                  recipe.imageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Container(
@@ -53,7 +54,7 @@ class RecipeCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          recipe['title'],
+                          recipe.title,
                           style: Theme.of(context).textTheme.titleMedium
                               ?.copyWith(fontWeight: FontWeight.bold),
                           maxLines: 2,
@@ -65,7 +66,7 @@ class RecipeCard extends StatelessWidget {
                           const Icon(Icons.star, color: Colors.amber, size: 16),
                           const SizedBox(width: 4),
                           Text(
-                            recipe['rating'].toString(),
+                            recipe.rating.toString(),
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -85,7 +86,7 @@ class RecipeCard extends StatelessWidget {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        recipe['prepTime'],
+                        recipe.prepTime,
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),
@@ -94,7 +95,7 @@ class RecipeCard extends StatelessWidget {
                       Icon(Icons.people, size: 16, color: Colors.grey[600]),
                       const SizedBox(width: 4),
                       Text(
-                        '${recipe['servings']} personnes',
+                        '${recipe.servings} personnes',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           color: Colors.grey[600],
                         ),
@@ -108,7 +109,7 @@ class RecipeCard extends StatelessWidget {
                   Wrap(
                     spacing: 4,
                     runSpacing: 4,
-                    children: (recipe['ingredients'] as List<String>)
+                    children: recipe.ingredients
                         .take(3)
                         .map(
                           (ingredient) => Chip(
